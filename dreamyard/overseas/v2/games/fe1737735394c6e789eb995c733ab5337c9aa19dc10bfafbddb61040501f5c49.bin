@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>萤火摆渡</title>
+<style>
+:root{
+  --bg:#091321;--panel:rgba(12,24,40,.92);--panel-b:rgba(165,212,235,.22);
+  --ink:#f6f1e4;--muted:#a8c1d4;--gold:#f7d57c;--jade:#8ce3b1;--coral:#f28c7d;
+  --btn-bg:linear-gradient(180deg,rgba(24,48,74,.95),rgba(14,30,49,.97));
+  --btn-b:rgba(247,213,124,.38);--btn-hi:rgba(247,213,124,.18);
+  --accent:#f4cd72;--accent-ink:#1d1508;--chip-bg:rgba(8,18,32,.66);
+}
+html.ed-2{
+  --bg:#160d24;--panel:rgba(32,18,48,.92);--panel-b:rgba(247,183,213,.28);
+  --ink:#fff5f2;--muted:#d9b8cf;--gold:#ffd48d;--jade:#8cf0de;--coral:#ff96a6;
+  --btn-bg:linear-gradient(180deg,rgba(61,32,82,.95),rgba(34,19,51,.97));
+  --btn-b:rgba(255,187,214,.44);--btn-hi:rgba(255,187,214,.22);
+  --accent:#ffb7cf;--accent-ink:#281020;--chip-bg:rgba(24,12,38,.7);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{
+  margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+  background:radial-gradient(circle at 50% 15%,rgba(45,78,108,.35),var(--bg) 72%);
+  color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+#app{
+  position:relative;width:100%;max-width:440px;height:100vh;height:100dvh;
+  margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--bg);box-shadow:0 0 40px rgba(0,0,0,.55);
+}
+.hud{
+  flex:0 0 auto;padding:8px 10px 6px;background:var(--panel);
+  border-bottom:1px solid var(--panel-b);z-index:4;
+}
+.hud-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:6px}
+.brand{display:flex;align-items:baseline;gap:6px;min-width:0}
+.brand h1{
+  margin:0;font-size:17px;line-height:1.1;letter-spacing:1px;color:var(--gold);
+  font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;white-space:nowrap;
+}
+.subtitle{
+  font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ed-tag{
+  display:inline-block;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:600;
+  background:var(--btn-hi);border:1px solid var(--btn-b);color:var(--gold);white-space:nowrap;
+}
+.lv-pill{
+  font-size:11px;font-weight:600;color:var(--ink);background:var(--chip-bg);
+  border:1px solid var(--panel-b);border-radius:999px;padding:2px 8px;white-space:nowrap;
+}
+.hud-stats{display:flex;align-items:center;gap:6px}
+.stat{
+  display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:10px;
+  background:var(--chip-bg);border:1px solid var(--panel-b);font-size:12px;line-height:1;
+}
+.stat.oil{flex:1.25}
+.stat.rescue{flex:1}
+.stat.score{flex:0 0 auto;color:var(--gold)}
+.stat b{font-weight:700;font-variant-numeric:tabular-nums}
+.stat.warn{border-color:var(--coral);box-shadow:0 0 10px rgba(242,140,125,.35)}
+.stat.done{border-color:var(--jade)}
+.oil-bar{
+  flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.12);
+  overflow:hidden;min-width:34px;
+}
+.oil-fill{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#f59e56,var(--gold));
+  transition:width .28s ease;
+}
+.stat.warn .oil-fill{background:linear-gradient(90deg,#e05353,#ff9f7d)}
+.ico{width:14px;height:14px;flex:0 0 auto;display:block}
+.stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+#scene{display:block;width:100%;height:100%}
+#pause-mask{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(6,10,20,.58);backdrop-filter:blur(3px);z-index:8;
+}
+#pause-mask span{
+  padding:8px 18px;border-radius:999px;background:var(--panel);
+  border:1px solid var(--btn-b);color:var(--gold);font-size:14px;letter-spacing:2px;
+}
+.controls{
+  flex:0 0 auto;padding:7px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  background:var(--panel);border-top:1px solid var(--panel-b);z-index:4;
+}
+.preview{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-size:11px;color:var(--muted);margin-bottom:6px;padding:0 2px;
+  white-space:nowrap;overflow:hidden;
+}
+.preview-text{overflow:hidden;text-overflow:ellipsis}
+.preview-goal{color:var(--gold);font-weight:600;flex:0 0 auto}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choice-btn{
+  appearance:none;width:100%;min-height:66px;padding:8px 9px;border-radius:14px;
+  background:var(--btn-bg);border:1.5px solid var(--btn-b);color:var(--ink);
+  display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:5px;
+  text-align:left;cursor:pointer;touch-action:manipulation;
+  box-shadow:0 4px 14px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .12s ease,border-color .16s ease,opacity .16s ease;
+}
+.choice-btn:active:not(:disabled){transform:scale(.97);border-color:var(--gold)}
+.choice-btn:disabled{opacity:.54;cursor:default}
+.choice-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.choice-dir{font-size:10px;color:var(--muted);font-weight:600}
+.choice-name{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choice-tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{
+  display:inline-flex;align-items:center;padding:2px 6px;border-radius:7px;
+  font-size:11px;font-weight:700;line-height:1.15;
+}
+.tag.oil-up{background:rgba(247,213,124,.18);color:#ffe494;border:1px solid rgba(247,213,124,.4)}
+.tag.oil-dn{background:rgba(242,140,125,.18);color:#ffb0a3;border:1px solid rgba(242,140,125,.42)}
+.tag.res-up{background:rgba(140,227,177,.18);color:#9ef2c2;border:1px solid rgba(140,227,177,.42)}
+#modal{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:14px;background:rgba(7,12,24,.68);backdrop-filter:blur(4px);z-index:6;
+}
+.card{
+  width:100%;max-width:304px;padding:16px 16px 14px;border-radius:18px;
+  background:var(--panel);border:1.5px solid var(--btn-b);text-align:center;
+  box-shadow:0 14px 36px rgba(0,0,0,.55);
+}
+.card-emblem{font-size:28px;line-height:1;margin-bottom:6px}
+.card h2{
+  margin:0 0 6px;font-size:19px;color:var(--gold);
+  font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;
+}
+.card p{margin:0 0 10px;font-size:12.5px;line-height:1.5;color:var(--ink)}
+.card-stats{
+  display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:13px;
+}
+.card-stats span{
+  padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;
+  background:var(--chip-bg);border:1px solid var(--panel-b);color:var(--muted);
+}
+.card-stats b{color:var(--gold)}
+.card-actions{display:flex;gap:8px;justify-content:center}
+.act-btn{
+  appearance:none;flex:1;min-height:42px;padding:9px 14px;border-radius:12px;
+  font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation;border:none;
+  background:linear-gradient(180deg,var(--gold),var(--accent));color:var(--accent-ink);
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.act-btn:active{transform:scale(.97)}
+.hidden,[hidden]{display:none !important}
+@media (max-height:520px){
+  .hud{padding:5px 8px 4px}
+  .hud-top{margin-bottom:4px}
+  .brand h1{font-size:15px}
+  .subtitle{font-size:10px}
+  .stat{padding:2px 6px;font-size:11px}
+  .controls{padding:5px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+  .preview{margin-bottom:4px;font-size:10px}
+  .choice-btn{min-height:54px;padding:6px 7px;gap:3px;border-radius:11px}
+  .choice-name{font-size:12px}
+  .tag{font-size:10px;padding:1px 5px}
+  .card{padding:12px 13px}
+  .card h2{font-size:17px}
+}
+@media (max-width:340px){
+  .brand h1{font-size:15px}
+  .ed-tag{display:none}
+  .choice-name{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="hud-top">
+      <div class="brand">
+        <h1>萤火摆渡</h1>
+        <span class="subtitle" id="subtitle"></span>
+        <span class="ed-tag" id="ed-tag"></span>
+      </div>
+      <span class="lv-pill" id="lv-pill">第1/3关</span>
+    </div>
+    <div class="hud-stats">
+      <div class="stat oil" id="oil-box">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 4h6l1 3H8l1-3Zm-2 4h10c1.4 2.2 1.4 6.8 0 9H7c-1.4-2.2-1.4-6.8 0-9Zm2 10h6l-1 2h-4l-1-2Z" fill="#f7d57c"/>
+          <circle cx="12" cy="12.5" r="2.3" fill="#fff7d6"/>
+        </svg>
+        <span>灯油 <b id="oil-val">3/7</b></span>
+        <div class="oil-bar"><div class="oil-fill" id="oil-fill" style="width:42%"></div></div>
+      </div>
+      <div class="stat rescue" id="res-box">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8.5 3.5c1.4 0 2.3 2.5 2.5 5.2.6-.1 1.4-.1 2 0 .2-2.7 1.1-5.2 2.5-5.2 1.2 0 1.8 2.2 1.2 5.6 1.5 1.1 2.3 2.8 2.3 4.8 0 3.5-3.1 6.1-7 6.1s-7-2.6-7-6.1c0-2 .8-3.7 2.3-4.8-.6-3.4 0-5.6 1.2-5.6Z" fill="#8ce3b1"/>
+          <circle cx="9.6" cy="13.5" r="1" fill="#162824"/><circle cx="14.4" cy="13.5" r="1" fill="#162824"/>
+        </svg>
+        <span>旅伴 <b id="res-val">0/2</b></span>
+      </div>
+      <div class="stat score">分 <b id="score-val">0</b></div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <div id="modal" class="hidden">
+      <div class="card">
+        <div class="card-emblem" id="modal-emblem">🏮</div>
+        <h2 id="modal-title">顺利靠岸</h2>
+        <p id="modal-desc"></p>
+        <div class="card-stats" id="modal-stats"></div>
+        <div class="card-actions">
+          <button id="next" type="button" class="act-btn" hidden>下一关 ▶</button>
+          <button id="retry" type="button" class="act-btn" hidden>再试一次</button>
+        </div>
+      </div>
+    </div>
+    <div id="pause-mask" class="hidden"><span>月色暂歇 · 已暂停</span></div>
+  </main>
+
+  <footer class="controls">
+    <div class="preview">
+      <span class="preview-text" id="preview-text"></span>
+      <span class="preview-goal" id="preview-goal"></span>
+    </div>
+    <div class="choice-row">
+      <button id="left" type="button" class="choice-btn"></button>
+      <button id="right" type="button" class="choice-btn"></button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const EDITION = 2;
+
+  const THEMES = {
+    1: {
+      cls: 'ed-1',
+      subtitle: '月夜微光篇 · 三段萤河',
+      tag: '初月卷',
+      sky: ['#091524', '#132a42', '#1d4359'],
+      moonFill: '#fff7de',
+      moonGlow: 'rgba(220,242,255,0.22)',
+      moonRim: 'rgba(255,244,205,0.45)',
+      moonR: 22,
+      hillFar: '#12273a',
+      hillNear: '#0f2533',
+      treeDark: '#0b1d28',
+      treeMid: '#153442',
+      bankFill: '#173640',
+      bankEdge: '#3e6f6e',
+      riverTop: '#163a52',
+      riverMid: '#102d44',
+      riverBot: '#0b2135',
+      shimmer: 'rgba(226,245,255,0.22)',
+      ripple: 'rgba(155,216,232,0.26)',
+      fireflyA: '#ffe57f',
+      fireflyB: '#a6f29b',
+      lantern: '#ffcf6b',
+      lanternCore: '#fff8d4',
+      boatWood: '#8c5334',
+      boatRim: '#c68a58',
+      sakura: false,
+      lotus: false,
+      aurora: false
+    },
+    2: {
+      cls: 'ed-2',
+      subtitle: '星樱满月篇 · 四段灵河',
+      tag: '星樱卷',
+      sky: ['#180e2c', '#351c4d', '#5c2d5c'],
+      moonFill: '#ffe7cc',
+      moonGlow: 'rgba(255,186,210,0.32)',
+      moonRim: 'rgba(255,222,190,0.6)',
+      moonR: 30,
+      hillFar: '#2b1640',
+      hillNear: '#221336',
+      treeDark: '#1b0f2c',
+      treeMid: '#3a1d4a',
+      bankFill: '#29193c',
+      bankEdge: '#7d4d79',
+      riverTop: '#3c2557',
+      riverMid: '#241840',
+      riverBot: '#150e2b',
+      shimmer: 'rgba(255,212,226,0.28)',
+      ripple: 'rgba(244,182,216,0.28)',
+      fireflyA: '#8cf6e4',
+      fireflyB: '#ffd485',
+      lantern: '#ff96b2',
+      lanternCore: '#fff3e6',
+      boatWood: '#7a3b48',
+      boatRim: '#e0a27a',
+      sakura: true,
+      lotus: true,
+      aurora: true
+    }
+  };
+
+  const THEME = THEMES[EDITION] || THEMES[1];
+
+  const ANIMALS = {
+    rabbit: { name: '小白兔', body: '#f7f3eb', ear: '#f4b5c2', accent: '#ffffff' },
+    duck: { name: '小黄鸭', body: '#ffd866', ear: '#f29544', accent: '#fff2b2' },
+    fox: { name: '小红狐', body: '#ea7a4d', ear: '#fff1e0', accent: '#5a2b20' },
+    deer: { name: '小鹿仔', body: '#c88d5b', ear: '#f7e5cc', accent: '#6d4528' },
+    squirrel: { name: '小松鼠', body: '#b87244', ear: '#e8ba8b', accent: '#754323' },
+    hedgehog: { name: '小刺猬', body: '#8f6954', ear: '#f0dec9', accent: '#4d3528' },
+    bird: { name: '小蓝鸟', body: '#7bc4ec', ear: '#ffd670', accent: '#d9f3ff' }
+  };
+
+  const LEVELS = [
+    {
+      name: '芦苇浅湾',
+      hint: '先聚萤添油，再绕过暗礁接旅伴',
+      startOil: 3, maxOil: 7, goal: 2,
+      forks: [
+        {
+          left:  { title: '萤火芦丛', type: 'firefly', oil: 2, rescue: 0 },
+          right: { title: '暗礁急流', type: 'reef', oil: -2, rescue: 0 }
+        },
+        {
+          left:  { title: '救小白兔', type: 'rescue', oil: -2, rescue: 1, animal: 'rabbit' },
+          right: { title: '静水微光', type: 'firefly', oil: 1, rescue: 0 }
+        },
+        {
+          left:  { title: '苔藓暗礁', type: 'reef', oil: -2, rescue: 0 },
+          right: { title: '救小黄鸭', type: 'rescue', oil: -2, rescue: 1, animal: 'duck' }
+        },
+        {
+          left:  { title: '救小刺猬', type: 'rescue', oil: -2, rescue: 1, animal: 'hedgehog' },
+          right: { title: '萤火灯洲', type: 'firefly', oil: 2, rescue: 0 }
+        }
+      ]
+    },
+    {
+      name: '迷雾松溪',
+      hint: '蓄油闯险礁双救，或步步为营稳渡',
+      startOil: 3, maxOil: 7, goal: 3,
+      forks: [
+        {
+          left:  { title: '救小红狐', type: 'rescue', oil: -2, rescue: 1, animal: 'fox' },
+          right: { title: '流萤花溪', type: 'firefly', oil: 2, rescue: 0 }
+        },
+        {
+          left:  { title: '沉木暗礁', type: 'reef', oil: -2, rescue: 0 },
+          right: { title: '萤灯浅浦', type: 'firefly', oil: 2, rescue: 0 }
+        },
+        {
+          left:  { title: '险礁双兔', type: 'risky_rescue', oil: -3, rescue: 2, animal: 'rabbit' },
+          right: { title: '救小松鼠', type: 'rescue', oil: -1, rescue: 1, animal: 'squirrel' }
+        },
+        {
+          left:  { title: '流萤古渡', type: 'firefly', oil: 2, rescue: 0 },
+          right: { title: '救小鹿仔', type: 'rescue', oil: -2, rescue: 1, animal: 'deer' }
+        },
+        {
+          left:  { title: '救小刺猬', type: 'rescue', oil: -2, rescue: 1, animal: 'hedgehog' },
+          right: { title: '暗礁回水', type: 'reef', oil: -1, rescue: 0 }
+        }
+      ]
+    },
+    {
+      name: '寒月石峡',
+      hint: '精算灯油余量，择机勇渡双雏险滩',
+      startOil: 4, maxOil: 7, goal: 4,
+      forks: [
+        {
+          left:  { title: '激流双鸭', type: 'risky_rescue', oil: -3, rescue: 2, animal: 'duck' },
+          right: { title: '救小蓝鸟', type: 'rescue', oil: -1, rescue: 1, animal: 'bird' }
+        },
+        {
+          left:  { title: '萤火峡洞', type: 'firefly', oil: 3, rescue: 0 },
+          right: { title: '救小红狐', type: 'rescue', oil: -2, rescue: 1, animal: 'fox' }
+        },
+        {
+          left:  { title: '断崖暗礁', type: 'reef', oil: -2, rescue: 0 },
+          right: { title: '救小鹿仔', type: 'rescue', oil: -2, rescue: 1, animal: 'deer' }
+        },
+        {
+          left:  { title: '礁湾双兔', type: 'risky_rescue', oil: -3, rescue: 2, animal: 'rabbit' },
+          right: { title: '萤灯暖湾', type: 'firefly', oil: 2, rescue: 0 }
+        },
+        {
+          left:  { title: '救小松鼠', type: 'rescue', oil: -2, rescue: 1, animal: 'squirrel' },
+          right: { title: '顺水微光', type: 'firefly', oil: 1, rescue: 0 }
+        }
+      ]
+    },
+    {
+      name: '星樱秘境',
+      hint: '六岔灵河漫长，统筹满油与五位旅伴',
+      startOil: 4, maxOil: 8, goal: 5,
+      forks: [
+        {
+          left:  { title: '落樱萤潭', type: 'firefly', oil: 3, rescue: 0 },
+          right: { title: '救小樱狐', type: 'rescue', oil: -2, rescue: 1, animal: 'fox' }
+        },
+        {
+          left:  { title: '星礁双兔', type: 'risky_rescue', oil: -3, rescue: 2, animal: 'rabbit' },
+          right: { title: '救小松鼠', type: 'rescue', oil: -1, rescue: 1, animal: 'squirrel' }
+        },
+        {
+          left:  { title: '救小鹿仔', type: 'rescue', oil: -2, rescue: 1, animal: 'deer' },
+          right: { title: '花灯萤坞', type: 'firefly', oil: 3, rescue: 0 }
+        },
+        {
+          left:  { title: '救小蓝鸟', type: 'rescue', oil: -1, rescue: 1, animal: 'bird' },
+          right: { title: '瀑礁双鸭', type: 'risky_rescue', oil: -3, rescue: 2, animal: 'duck' }
+        },
+        {
+          left:  { title: '暗礁迷流', type: 'reef', oil: -2, rescue: 0 },
+          right: { title: '月萤秘洲', type: 'firefly', oil: 2, rescue: 0 }
+        },
+        {
+          left:  { title: '救小刺猬', type: 'rescue', oil: -2, rescue: 1, animal: 'hedgehog' },
+          right: { title: '樱风顺渡', type: 'firefly', oil: 1, rescue: 0 }
+        }
+      ]
+    }
+  ];
+
+  const ACTIVE_LEVELS = EDITION === 1 ? LEVELS.slice(0, 3) : LEVELS.slice(0, 4);
+  const TOTAL_LEVELS = ACTIVE_LEVELS.length;
+
+  const SDK = {
+    dy() { return typeof window !== 'undefined' && window.Dreamyard ? window.Dreamyard : null; },
+    ready(onLevel) {
+      const d = this.dy();
+      if (!d || typeof d.ready !== 'function') return;
+      try {
+        Promise.resolve(d.ready()).then((res) => {
+          const raw = res && typeof res.level === 'number' ? Math.floor(res.level) : 1;
+          const clamped = Math.max(1, Math.min(TOTAL_LEVELS, raw || 1));
+          onLevel(clamped);
+        }).catch(() => {});
+      } catch (_) {}
+    },
+    start() {
+      const d = this.dy();
+      if (d && typeof d.start === 'function') { try { d.start(); } catch (_) {} }
+    },
+    score(n) {
+      const d = this.dy();
+      if (d && typeof d.score === 'function') { try { d.score(n); } catch (_) {} }
+    },
+    save(lv) {
+      const d = this.dy();
+      const safeLv = Math.max(1, Math.min(TOTAL_LEVELS, Math.floor(lv)));
+      if (d && typeof d.save === 'function') { try { d.save(safeLv); } catch (_) {} }
+    },
+    finish(n) {
+      const d = this.dy();
+      if (d && typeof d.finish === 'function') { try { d.finish(n); } catch (_) {} }
+    },
+    bindPause(onPause, onResume) {
+      const d = this.dy();
+      if (!d || typeof d.on !== 'function') return;
+      try {
+        d.on('pause', onPause);
+        d.on('resume', onResume);
+      } catch (_) {}
+    }
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const elSub = $('subtitle');
+  const elTag = $('ed-tag');
+  const elLvPill = $('lv-pill');
+  const elOilBox = $('oil-box');
+  const elOilVal = $('oil-val');
+  const elOilFill = $('oil-fill');
+  const elResBox = $('res-box');
+  const elResVal = $('res-val');
+  const elScoreVal = $('score-val');
+  const elPrevText = $('preview-text');
+  const elPrevGoal = $('preview-goal');
+  const btnLeft = $('left');
+  const btnRight = $('right');
+  const btnNext = $('next');
+  const btnRetry = $('retry');
+  const elModal = $('modal');
+  const elModalEmblem = $('modal-emblem');
+  const elModalTitle = $('modal-title');
+  const elModalDesc = $('modal-desc');
+  const elModalStats = $('modal-stats');
+  const elPause = $('pause-mask');
+  const elStage = $('stage');
+  const canvas = $('scene');
+  const ctx = canvas.getContext('2d');
+
+  document.documentElement.className = THEME.cls;
+  elSub.textContent = THEME.subtitle;
+  elTag.textContent = THEME.tag;
+
+  const state = {
+    levelIdx: 0,
+    forkIdx: 0,
+    oil: 3,
+    maxOil: 7,
+    rescued: 0,
+    passengers: [],
+    bestCleared: 0,
+    runStarted: false,
+    modalMode: null,
+    paused: false,
+    clock: 0,
+    w: 360,
+    h: 400,
+    dpr: 1,
+    anim: { phase: 'idle', t: 0, side: 0, choice: null, settled: false, shake: 0 },
+    fireflies: [],
+    petals: [],
+    bursts: [],
+    floats: [],
+    wake: []
+  };
+
+  function seedAmbient() {
+    state.fireflies = [];
+    for (let i = 0; i < 24; i++) {
+      state.fireflies.push({
+        u: (i * 0.37 + 0.13) % 1,
+        v: 0.16 + ((i * 0.29) % 0.78),
+        r: 1.8 + (i % 3) * 0.9,
+        spd: 0.5 + (i % 5) * 0.22,
+        ph: i * 1.31,
+        alt: i % 2 === 0
+      });
+    }
+    state.petals = [];
+    if (THEME.sakura) {
+      for (let i = 0; i < 16; i++) {
+        state.petals.push({
+          u: (i * 0.23 + 0.05) % 1,
+          v: (i * 0.19) % 1,
+          sz: 3.5 + (i % 3) * 1.4,
+          vx: 0.015 + (i % 4) * 0.005,
+          vy: 0.032 + (i % 3) * 0.012,
+          ph: i * 0.9
+        });
+      }
+    }
+  }
+
+  function currentLevel() { return ACTIVE_LEVELS[state.levelIdx]; }
+  function currentFork() { return currentLevel().forks[state.forkIdx]; }
+
+  function formatChoiceHTML(sideLabel, ch) {
+    const oilCls = ch.oil >= 0 ? 'oil-up' : 'oil-dn';
+    const oilTxt = ch.oil >= 0 ? ('灯油 +' + ch.oil) : ('灯油 ' + ch.oil);
+    let tags = '<span class="tag ' + oilCls + '">' + oilTxt + '</span>';
+    if (ch.rescue > 0) {
+      tags += '<span class="tag res-up">救 +' + ch.rescue + '</span>';
+    }
+    return '<div class="choice-head"><span class="choice-name">' + ch.title +
+      '</span><span class="choice-dir">' + sideLabel + '</span></div>' +
+      '<div class="choice-tags">' + tags + '</div>';
+  }
+
+  function briefTag(ch) {
+    const o = ch.oil >= 0 ? ('+' + ch.oil + '油') : (ch.oil + '油');
+    return ch.rescue > 0 ? (ch.title + '(' + o + ' +' + ch.rescue + '伴)') : (ch.title + '(' + o + ')');
+  }
+
+  function updateHUD() {
+    const lv = currentLevel();
+    const forkNum = Math.min(state.forkIdx + 1, lv.forks.length);
+    elLvPill.textContent = '第' + (state.levelIdx + 1) + '/' + TOTAL_LEVELS + '关 · ' + lv.name + ' ' + forkNum + '/' + lv.forks.length;
+    elOilVal.textContent = state.oil + '/' + state.maxOil;
+    elOilFill.style.width = Math.max(0, Math.min(100, (state.oil / state.maxOil) * 100)) + '%';
+    elOilBox.classList.toggle('warn', state.oil <= 1);
+    elResVal.textContent = state.rescued + '/' + lv.goal;
+    elResBox.classList.toggle('done', state.rescued >= lv.goal);
+    elScoreVal.textContent = String(state.bestCleared * 100);
+  }
+
+  function updateControls() {
+    const lv = currentLevel();
+    const fork = currentFork();
+    const locked = state.paused || state.modalMode !== null || state.anim.phase !== 'idle';
+    if (fork) {
+      btnLeft.innerHTML = formatChoiceHTML('◀ 左航道', fork.left);
+      btnRight.innerHTML = formatChoiceHTML('右航道 ▶', fork.right);
+    }
+    btnLeft.disabled = locked;
+    btnRight.disabled = locked;
+
+    const remain = lv.forks.length - state.forkIdx;
+    const need = Math.max(0, lv.goal - state.rescued);
+    elPrevGoal.textContent = need > 0 ? ('余' + remain + '岔 · 需救' + need + '位') : ('余' + remain + '岔 · 旅伴已齐');
+
+    const nextFork = lv.forks[state.forkIdx + 1];
+    if (nextFork) {
+      elPrevText.textContent = '下岔预告：左 ' + briefTag(nextFork.left) + '｜右 ' + briefTag(nextFork.right);
+    } else {
+      elPrevText.textContent = '前方即彼岸渡口 · ' + lv.hint;
+    }
+  }
+
+  function loadLevel(idx) {
+    state.levelIdx = Math.max(0, Math.min(TOTAL_LEVELS - 1, idx));
+    const lv = currentLevel();
+    state.forkIdx = 0;
+    state.oil = lv.startOil;
+    state.maxOil = lv.maxOil;
+    state.rescued = 0;
+    state.passengers = [];
+    state.modalMode = null;
+    state.anim = { phase: 'idle', t: 0, side: 0, choice: null, settled: false, shake: 0 };
+    state.bursts = [];
+    state.floats = [];
+    state.wake = [];
+    elModal.classList.add('hidden');
+    btnNext.hidden = true;
+    btnRetry.hidden = true;
+    updateHUD();
+    updateControls();
+  }
+
+  function showModal(mode, pts, reason) {
+    state.modalMode = mode;
+    const lv = currentLevel();
+    const lvNum = state.levelIdx + 1;
+    if (mode === 'win') {
+      elModalEmblem.textContent = EDITION === 2 ? '🌸' : '🏮';
+      elModalTitle.textContent = '平安抵岸 · 第' + lvNum + '关过关';
+      elModalDesc.textContent = '灯火映水，' + lv.name + '的 ' + state.rescued + ' 位小旅伴都已安稳抵达彼岸！';
+      btnNext.textContent = '前往第 ' + (lvNum + 1) + ' 关 ▶';
+      btnNext.hidden = false;
+      btnRetry.hidden = true;
+    } else if (mode === 'all_clear') {
+      elModalEmblem.textContent = EDITION === 2 ? '✨' : '🌕';
+      elModalTitle.textContent = EDITION === 2 ? '星樱全河通航！' : '月夜萤河全通！';
+      elModalDesc.textContent = '你护送所有迷途小动物穿越全部 ' + TOTAL_LEVELS + ' 段夜河，萤火长明。';
+      btnRetry.textContent = '重游夜河';
+      btnNext.hidden = true;
+      btnRetry.hidden = false;
+    } else {
+      elModalEmblem.textContent = reason === 'oil' ? '🌫️' : '🌙';
+      elModalTitle.textContent = reason === 'oil' ? '油灯熄灭' : '旅伴尚未救齐';
+      elModalDesc.textContent = reason === 'oil'
+        ? '抵达彼岸前灯油已尽，小木船在夜雾中停了下来。试着换一条控油航线吧！'
+        : '虽然顺利来到彼岸，但只救回 ' + state.rescued + '/' + lv.goal + ' 位小动物，仍有旅伴在夜林等待。';
+      btnRetry.textContent = '再试一次';
+      btnNext.hidden = true;
+      btnRetry.hidden = false;
+    }
+    elModalStats.innerHTML =
+      '<span>剩余灯油 <b>' + state.oil + '</b></span>' +
+      '<span>已救旅伴 <b>' + state.rescued + '/' + lv.goal + '</b></span>' +
+      '<span>本轮积分 <b>' + pts + '</b></span>';
+    elModal.classList.remove('hidden');
+    updateControls();
+  }
+
+  function onLevelWin() {
+    const lvNum = state.levelIdx + 1;
+    state.bestCleared = Math.max(state.bestCleared, lvNum);
+    const pts = state.bestCleared * 100;
+    const saveLv = Math.min(lvNum + 1, TOTAL_LEVELS);
+    SDK.score(pts);
+    SDK.save(saveLv);
+    updateHUD();
+    spawnBurst(state.w * 0.5, state.h * 0.28, THEME.fireflyA, 22);
+    if (lvNum >= TOTAL_LEVELS) {
+      SDK.finish(pts);
+      state.runStarted = false;
+      showModal('all_clear', pts);
+    } else {
+      showModal('win', pts);
+    }
+  }
+
+  function onLevelFail(reason) {
+    const pts = state.bestCleared * 100;
+    SDK.finish(pts);
+    state.runStarted = false;
+    showModal('lose', pts, reason);
+  }
+
+  function choose(side) {
+    if (state.paused || state.modalMode !== null || state.anim.phase !== 'idle') return;
+    if (!state.runStarted) {
+      state.runStarted = true;
+      state.bestCleared = 0;
+      SDK.start();
+    }
+    const fork = currentFork();
+    const ch = side < 0 ? fork.left : fork.right;
+    state.anim = { phase: 'sail', t: 0, side, choice: ch, settled: false, shake: 0 };
+    updateControls();
+  }
+
+  function spawnBurst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (i % 3) * 0.17;
+      const spd = 28 + (i % 5) * 18;
+      state.bursts.push({
+        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 14,
+        life: 0.75 + (i % 3) * 0.15, max: 0.9, r: 2.2 + (i % 3) * 1.2, color
+      });
+    }
+  }
+
+  function spawnFloat(x, y, text, color) {
+    state.floats.push({ x, y, text, color, life: 1.05, max: 1.05 });
+  }
+
+  function geom() {
+    const w = state.w, h = state.h;
+    const s = Math.max(0.72, Math.min(1.22, Math.min(w / 360, h / 340)));
+    return {
+      w, h, s,
+      horizonY: h * (h < 280 ? 0.21 : 0.24),
+      joinY: h * 0.30,
+      encY: h * 0.50,
+      splitY: h * 0.69,
+      startY: h * 0.87,
+      leftX: w * 0.27,
+      rightX: w * 0.73,
+      midX: w * 0.50
+    };
+  }
+
+  function cubic(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+  }
+
+  function boatPose(g) {
+    const a = state.anim;
+    const bob = Math.sin(state.clock * 2.6) * 2.4 * g.s;
+    if (a.phase === 'idle') {
+      return { x: g.midX, y: g.startY + bob, ang: Math.sin(state.clock * 1.4) * 0.04 };
+    }
+    if (a.phase === 'sail' || a.phase === 'extinguish') {
+      const cx = a.side < 0 ? g.leftX : g.rightX;
+      const t = a.phase === 'extinguish' ? 0.54 + Math.min(0.12, a.t * 0.12) : Math.min(1, a.t);
+      let x, y, nx, ny;
+      if (t <= 0.52) {
+        const u = t / 0.52;
+        const u2 = Math.min(1, u + 0.02);
+        x = cubic(g.midX, g.midX, cx, cx, u);
+        y = cubic(g.startY, g.splitY + 8 * g.s, g.encY + 34 * g.s, g.encY, u);
+        nx = cubic(g.midX, g.midX, cx, cx, u2);
+        ny = cubic(g.startY, g.splitY + 8 * g.s, g.encY + 34 * g.s, g.encY, u2);
+      } else {
+        const u = (t - 0.52) / 0.48;
+        const u2 = Math.min(1, u + 0.02);
+        x = cubic(cx, cx, g.midX, g.midX, u);
+        y = cubic(g.encY, g.encY - 28 * g.s, g.joinY + 14 * g.s, g.joinY, u);
+        nx = cubic(cx, cx, g.midX, g.midX, u2);
+        ny = cubic(g.encY, g.encY - 28 * g.s, g.joinY + 14 * g.s, g.joinY, u2);
+      }
+      const ang = Math.atan2(nx - x, -(ny - y)) * 0.65;
+      return { x, y: y + bob * 0.5, ang };
+    }
+    if (a.phase === 'pan') {
+      const e = a.t * a.t * (3 - 2 * a.t);
+      return { x: g.midX, y: g.joinY + (g.startY - g.joinY) * e + bob * 0.4, ang: 0 };
+    }
+    return { x: g.midX, y: g.joinY + bob * 0.5, ang: 0 };
+  }
+
+  function settleChoice() {
+    const a = state.anim;
+    const ch = a.choice;
+    const g = geom();
+    const ex = a.side < 0 ? g.leftX : g.rightX;
+    const ey = g.encY;
+
+    state.oil = Math.min(state.maxOil, state.oil + ch.oil);
+    if (ch.rescue > 0) {
+      state.rescued += ch.rescue;
+      for (let i = 0; i < ch.rescue; i++) {
+        state.passengers.push(ch.animal || 'rabbit');
+      }
+    }
+
+    if (ch.oil > 0) {
+      spawnBurst(ex, ey, THEME.fireflyA, 14);
+      spawnFloat(ex, ey - 18 * g.s, '灯油 +' + ch.oil, '#ffe694');
+    } else if (ch.oil < 0) {
+      const col = ch.rescue > 0 ? '#ffc28c' : '#ff9c92';
+      spawnBurst(ex, ey, ch.type === 'reef' ? '#9fd4e8' : '#ffd89c', 12);
+      spawnFloat(ex, ey - 16 * g.s, '灯油 ' + ch.oil, col);
+      if (ch.type === 'reef' || ch.type === 'risky_rescue') a.shake = 1;
+    }
+    if (ch.rescue > 0) {
+      const an = ANIMALS[ch.animal] || ANIMALS.rabbit;
+      spawnBurst(ex, ey - 6 * g.s, '#9ef2c2', 12);
+      spawnFloat(ex, ey - 34 * g.s, '救起' + an.name + ' +' + ch.rescue, '#9ef2c2');
+    }
+
+    if (state.oil <= 0) {
+      state.oil = 0;
+      updateHUD();
+      a.phase = 'extinguish';
+      a.t = 0;
+      spawnBurst(ex, ey, '#98b4c8', 14);
+      spawnFloat(ex, ey - 46 * g.s, '灯油燃尽…', '#ff9f94');
+      return;
+    }
+    updateHUD();
+  }
+
+  function update(dt) {
+    state.clock += dt;
+    const a = state.anim;
+    if (a.shake > 0) a.shake = Math.max(0, a.shake - dt * 3.2);
+
+    for (let i = 0; i < state.petals.length; i++) {
+      const p = state.petals[i];
+      p.u = (p.u + p.vx * dt + Math.sin(state.clock * 1.4 + p.ph) * 0.01 * dt + 1) % 1;
+      p.v = (p.v + p.vy * dt) % 1;
+    }
+    for (let i = state.bursts.length - 1; i >= 0; i--) {
+      const b = state.bursts[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.vy += 26 * dt;
+      b.life -= dt;
+      if (b.life <= 0) state.bursts.splice(i, 1);
+    }
+    for (let i = state.floats.length - 1; i >= 0; i--) {
+      const f = state.floats[i];
+      f.y -= 24 * dt;
+      f.life -= dt;
+      if (f.life <= 0) state.floats.splice(i, 1);
+    }
+    for (let i = state.wake.length - 1; i >= 0; i--) {
+      const w = state.wake[i];
+      w.life -= dt;
+      w.r += 24 * dt;
+      if (w.life <= 0) state.wake.splice(i, 1);
+    }
+
+    if (a.phase === 'sail') {
+      a.t += dt / 1.05;
+      const g = geom();
+      const pose = boatPose(g);
+      if (state.wake.length === 0 || state.clock - state.wake[state.wake.length - 1].ts > 0.065) {
+        state.wake.push({ x: pose.x, y: pose.y + 12 * g.s, r: 5 * g.s, life: 0.65, max: 0.65, ts: state.clock });
+      }
+      if (!a.settled && a.t >= 0.52) {
+        a.settled = true;
+        settleChoice();
+        if (a.phase === 'extinguish') return;
+      }
+      if (a.t >= 1) {
+        const lv = currentLevel();
+        if (state.forkIdx + 1 < lv.forks.length) {
+          a.phase = 'pan';
+          a.t = 0;
+        } else {
+          a.phase = 'dock';
+          a.t = 0;
+        }
+      }
+    } else if (a.phase === 'pan') {
+      a.t += dt / 0.44;
+      if (a.t >= 1) {
+        state.forkIdx += 1;
+        a.phase = 'idle';
+        a.t = 0;
+        a.side = 0;
+        a.choice = null;
+        a.settled = false;
+        updateHUD();
+        updateControls();
+      }
+    } else if (a.phase === 'extinguish') {
+      a.t += dt / 0.68;
+      if (a.t >= 1) {
+        a.phase = 'done';
+        onLevelFail('oil');
+      }
+    } else if (a.phase === 'dock') {
+      a.t += dt / 0.48;
+      if (a.t >= 1) {
+        a.phase = 'done';
+        if (state.rescued >= currentLevel().goal) onLevelWin();
+        else onLevelFail('rescue');
+      }
+    }
+  }
+
+  function rrect(x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawSkyAndMoon(g) {
+    const { w, h, s, horizonY } = g;
+    const skyG = ctx.createLinearGradient(0, 0, 0, horizonY + 30);
+    skyG.addColorStop(0, THEME.sky[0]);
+    skyG.addColorStop(0.58, THEME.sky[1]);
+    skyG.addColorStop(1, THEME.sky[2]);
+    ctx.fillStyle = skyG;
+    ctx.fillRect(0, 0, w, horizonY + 32);
+
+    if (THEME.aurora) {
+      ctx.save();
+      const ag = ctx.createLinearGradient(0, 0, w, horizonY);
+      ag.addColorStop(0, 'rgba(130,245,220,0.02)');
+      ag.addColorStop(0.45, 'rgba(255,176,214,0.16)');
+      ag.addColorStop(0.75, 'rgba(136,240,224,0.13)');
+      ag.addColorStop(1, 'rgba(255,180,210,0.02)');
+      ctx.fillStyle = ag;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY * 0.55);
+      ctx.bezierCurveTo(w * 0.28, horizonY * 0.1 + Math.sin(state.clock * 0.5) * 6, w * 0.68, horizonY * 0.8, w, horizonY * 0.28);
+      ctx.lineTo(w, horizonY * 0.68);
+      ctx.bezierCurveTo(w * 0.65, horizonY * 1.05, w * 0.3, horizonY * 0.4, 0, horizonY * 0.85);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < 24; i++) {
+      const sx = ((i * 53 + 19) % 100) / 100 * w;
+      const sy = ((i * 31 + 7) % 100) / 100 * (horizonY * 0.84);
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(state.clock * (0.9 + (i % 4) * 0.3) + i));
+      ctx.fillStyle = 'rgba(255,248,232,' + (tw * 0.72).toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.arc(sx, sy, (i % 3 === 0 ? 1.5 : 0.9) * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const mx = w * (EDITION === 2 ? 0.5 : 0.73);
+    const my = horizonY * (EDITION === 2 ? 0.54 : 0.48);
+    const mr = THEME.moonR * s;
+
+    const halo = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 3.4);
+    halo.addColorStop(0, THEME.moonRim);
+    halo.addColorStop(0.42, THEME.moonGlow);
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(mx, my, mr * 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = THEME.moonFill;
+    ctx.beginPath();
+    ctx.arc(mx, my, mr, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (EDITION === 1) {
+      ctx.fillStyle = 'rgba(180,204,224,0.22)';
+      ctx.beginPath();
+      ctx.arc(mx - mr * 0.25, my - mr * 0.12, mr * 0.24, 0, Math.PI * 2);
+      ctx.arc(mx + mr * 0.28, my + mr * 0.2, mr * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = 'rgba(255,224,205,0.35)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(mx, my, mr * 1.28, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = THEME.hillFar;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY + 8);
+    ctx.quadraticCurveTo(w * 0.2, horizonY - 24 * s, w * 0.42, horizonY - 4 * s);
+    ctx.quadraticCurveTo(w * 0.62, horizonY + 6 * s, w * 0.82, horizonY - 22 * s);
+    ctx.quadraticCurveTo(w * 0.94, horizonY - 12 * s, w, horizonY + 6);
+    ctx.lineTo(w, horizonY + 18);
+    ctx.lineTo(0, horizonY + 18);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawTree(x, y, scale, flip) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(flip ? -scale : scale, scale);
+    if (!THEME.sakura) {
+      ctx.fillStyle = THEME.treeDark;
+      for (let i = 0; i < 3; i++) {
+        const ty = -10 - i * 11;
+        const tw = 15 - i * 3;
+        ctx.beginPath();
+        ctx.moveTo(0, ty - 16);
+        ctx.lineTo(-tw, ty + 4);
+        ctx.lineTo(tw, ty + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(130,205,215,0.12)';
+      ctx.beginPath();
+      ctx.moveTo(0, -48);
+      ctx.lineTo(10, -18);
+      ctx.lineTo(0, -21);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = '#3b1e34';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.quadraticCurveTo(3, -12, 8, -24);
+      ctx.moveTo(2, -10);
+      ctx.quadraticCurveTo(-7, -18, -11, -26);
+      ctx.stroke();
+      const puffs = [[-10, -28, 11], [0, -34, 13], [11, -26, 10], [-2, -22, 9]];
+      for (let i = 0; i < puffs.length; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,174,207,0.82)' : 'rgba(255,212,226,0.78)';
+        ctx.beginPath();
+        ctx.arc(puffs[i][0], puffs[i][1], puffs[i][2], 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawRiver(g, panPx) {
+    const { w, h, s, horizonY } = g;
+    const rg = ctx.createLinearGradient(0, horizonY, 0, h);
+    rg.addColorStop(0, THEME.riverTop);
+    rg.addColorStop(0.5, THEME.riverMid);
+    rg.addColorStop(1, THEME.riverBot);
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+
+    const moonX = w * (EDITION === 2 ? 0.5 : 0.72);
+    for (let i = 0; i < 16; i++) {
+      const frac = i / 16;
+      const ry = horizonY + 8 + frac * (h - horizonY - 14);
+      const rw = (22 + frac * 54) * s * (0.78 + 0.22 * Math.sin(state.clock * 2 + i * 1.1));
+      const rx = moonX * (1 - frac * 0.25) + w * 0.5 * (frac * 0.25) + Math.sin(state.clock * 1.6 + i) * 6;
+      ctx.fillStyle = THEME.shimmer;
+      rrect(rx - rw / 2, ry, rw, (1.8 + frac * 1.6) * s, 3);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = THEME.ripple;
+    ctx.lineWidth = 1.3 * s;
+    for (let i = 0; i < 14; i++) {
+      const flow = ((i / 14 + state.clock * 0.08 + panPx / h) % 1);
+      const ry = horizonY + 12 + flow * (h - horizonY - 18);
+      const spread = 0.26 + Math.sin(flow * Math.PI) * 0.24;
+      const side = i % 2 === 0 ? -1 : 1;
+      const rx = w * (0.5 + side * spread * 0.85);
+      ctx.beginPath();
+      ctx.moveTo(rx - 14 * s, ry);
+      ctx.quadraticCurveTo(rx, ry + 3 * s, rx + 14 * s, ry);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = THEME.bankFill;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.bezierCurveTo(w * 0.14, h * 0.34, w * 0.07, h * 0.52, w * 0.12, h * 0.72);
+    ctx.quadraticCurveTo(w * 0.18, h * 0.88, w * 0.22, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(w, horizonY);
+    ctx.bezierCurveTo(w * 0.86, h * 0.34, w * 0.93, h * 0.52, w * 0.88, h * 0.72);
+    ctx.quadraticCurveTo(w * 0.82, h * 0.88, w * 0.78, h);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = THEME.bankEdge;
+    ctx.lineWidth = 2.2 * s;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY + 2);
+    ctx.bezierCurveTo(w * 0.14, h * 0.34, w * 0.07, h * 0.52, w * 0.12, h * 0.72);
+    ctx.quadraticCurveTo(w * 0.18, h * 0.88, w * 0.22, h);
+    ctx.moveTo(w, horizonY + 2);
+    ctx.bezierCurveTo(w * 0.86, h * 0.34, w * 0.93, h * 0.52, w * 0.88, h * 0.72);
+    ctx.quadraticCurveTo(w * 0.82, h * 0.88, w * 0.78, h);
+    ctx.stroke();
+
+    const bankTrees = [
+      [0.06, 0.25, 0.85, false], [0.14, 0.23, 0.62, true],
+      [0.86, 0.23, 0.64, false], [0.94, 0.25, 0.86, true],
+      [0.04, 0.58, 0.78, false], [0.96, 0.58, 0.78, true],
+      [0.09, 0.84, 0.72, true], [0.91, 0.84, 0.72, false]
+    ];
+    for (let i = 0; i < bankTrees.length; i++) {
+      const t = bankTrees[i];
+      drawTree(w * t[0], h * t[1], t[2] * s, t[3]);
+    }
+
+    if (THEME.lotus) {
+      const lotuses = [[0.14, 0.43], [0.86, 0.41], [0.16, 0.76], [0.84, 0.75]];
+      for (let i = 0; i < lotuses.length; i++) {
+        const lx = w * lotuses[i][0];
+        const ly = h * lotuses[i][1] + Math.sin(state.clock * 1.8 + i) * 2.5;
+        const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 14 * s);
+        lg.addColorStop(0, 'rgba(255,190,218,0.6)');
+        lg.addColorStop(1, 'rgba(255,190,218,0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 14 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ff9ec2';
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 6 * s, 3.6 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff5c8';
+        ctx.beginPath();
+        ctx.arc(lx, ly - 1.2 * s, 2.2 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawIslet(g, offsetY) {
+    const { midX, encY, s } = g;
+    const iy = encY + offsetY;
+    ctx.save();
+    ctx.translate(midX, iy);
+
+    ctx.strokeStyle = THEME.ripple;
+    ctx.lineWidth = 1.4 * s;
+    ctx.beginPath();
+    ctx.ellipse(0, 3 * s, 33 * s + Math.sin(state.clock * 2) * 2, 42 * s, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = THEME.bankFill;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 25 * s, 34 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = THEME.bankEdge;
+    ctx.lineWidth = 1.8 * s;
+    ctx.stroke();
+
+    ctx.fillStyle = THEME.sakura ? 'rgba(255,178,210,0.22)' : 'rgba(130,216,184,0.16)';
+    ctx.beginPath();
+    ctx.ellipse(-3 * s, -6 * s, 16 * s, 20 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawTree(-4 * s, 2 * s, 0.62 * s, false);
+    drawTree(7 * s, 9 * s, 0.46 * s, true);
+    ctx.restore();
+  }
+
+  function drawPier(g) {
+    const { midX, horizonY, s } = g;
+    const py = horizonY + 12 * s;
+    ctx.save();
+    ctx.translate(midX, py);
+    const glow = ctx.createRadialGradient(0, -4 * s, 4, 0, -4 * s, 54 * s);
+    glow.addColorStop(0, 'rgba(255,222,148,0.45)');
+    glow.addColorStop(1, 'rgba(255,222,148,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -4 * s, 54 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#5e3c2c';
+    rrect(-26 * s, 0, 52 * s, 9 * s, 3);
+    ctx.fill();
+    ctx.fillStyle = '#8b5b41';
+    ctx.fillRect(-16 * s, -15 * s, 3 * s, 16 * s);
+    ctx.fillRect(13 * s, -15 * s, 3 * s, 16 * s);
+
+    ctx.fillStyle = THEME.sakura ? '#692a4d' : '#254454';
+    ctx.beginPath();
+    ctx.moveTo(-24 * s, -13 * s);
+    ctx.quadraticCurveTo(0, -27 * s, 24 * s, -13 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = THEME.lantern;
+    ctx.beginPath();
+    ctx.arc(-14 * s, -8 * s, 3.6 * s, 0, Math.PI * 2);
+    ctx.arc(14 * s, -8 * s, 3.6 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fff5dc';
+    ctx.font = '700 ' + Math.round(10 * s) + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('彼岸渡口', 0, -25 * s);
+    ctx.restore();
+  }
+
+  function drawCritter(kind, x, y, sc) {
+    const a = ANIMALS[kind] || ANIMALS.rabbit;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+    ctx.fillStyle = a.body;
+
+    if (kind === 'rabbit') {
+      ctx.beginPath();
+      ctx.ellipse(-4, -12, 2.7, 7.5, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(4, -12, 2.7, 7.5, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = a.ear;
+      ctx.beginPath();
+      ctx.ellipse(-4, -12, 1.3, 4.5, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(4, -12, 1.3, 4.5, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = a.body;
+      ctx.beginPath();
+      ctx.arc(0, -2, 8.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === 'duck') {
+      ctx.beginPath();
+      ctx.ellipse(0, 1, 9, 7, 0, 0, Math.PI * 2);
+      ctx.arc(0, -5, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = a.ear;
+      ctx.beginPath();
+      ctx.ellipse(0, -3.5, 3.5, 1.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === 'fox') {
+      ctx.beginPath();
+      ctx.moveTo(-7, -7); ctx.lineTo(-8, -16); ctx.lineTo(-1, -10);
+      ctx.moveTo(7, -7); ctx.lineTo(8, -16); ctx.lineTo(1, -10);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, -2, 8.5, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = a.ear;
+      ctx.beginPath();
+      ctx.ellipse(0, 1, 5.5, 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === 'deer') {
+      ctx.strokeStyle = a.accent;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-4, -9); ctx.lineTo(-6, -15); ctx.moveTo(-5, -12); ctx.lineTo(-8, -13);
+      ctx.moveTo(4, -9); ctx.lineTo(6, -15); ctx.moveTo(5, -12); ctx.lineTo(8, -13);
+      ctx.stroke();
+      ctx.fillStyle = a.body;
+      ctx.beginPath();
+      ctx.ellipse(0, -2, 7.8, 7.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = a.ear;
+      ctx.beginPath();
+      ctx.arc(-3, -6, 1.2, 0, Math.PI * 2);
+      ctx.arc(3, -6, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === 'squirrel') {
+      ctx.beginPath();
+      ctx.arc(8, -3, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = a.body;
+      ctx.beginPath();
+      ctx.arc(-5, -10, 2.8, 0, Math.PI * 2);
+      ctx.arc(3, -10, 2.8, 0, Math.PI * 2);
+      ctx.arc(-1, -2, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === 'hedgehog') {
+      ctx.fillStyle = a.accent;
+      ctx.beginPath();
+      ctx.arc(0, -3, 9.2, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = a.ear;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 8, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, -2, 7.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = a.ear;
+      ctx.beginPath();
+      ctx.moveTo(-2, -1); ctx.lineTo(2, -1); ctx.lineTo(0, 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#1f1d26';
+    ctx.beginPath();
+    ctx.arc(-3, -3.2, 1.25, 0, Math.PI * 2);
+    ctx.arc(3, -3.2, 1.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(244,142,158,0.55)';
+    ctx.beginPath();
+    ctx.arc(-5, -1, 1.5, 0, Math.PI * 2);
+    ctx.arc(5, -1, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawReefRocks(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = 'rgba(182,226,242,0.5)';
+    ctx.lineWidth = 1.6 * s;
+    ctx.beginPath();
+    ctx.ellipse(0, 6 * s, 21 * s + Math.sin(state.clock * 3.4) * 2, 7 * s, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#243547';
+    ctx.beginPath();
+    ctx.moveTo(-17 * s, 8 * s);
+    ctx.lineTo(-9 * s, -12 * s);
+    ctx.lineTo(2 * s, -6 * s);
+    ctx.lineTo(9 * s, -14 * s);
+    ctx.lineTo(17 * s, 8 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(160,196,214,0.22)';
+    ctx.beginPath();
+    ctx.moveTo(-9 * s, -12 * s);
+    ctx.lineTo(-4 * s, 4 * s);
+    ctx.lineTo(2 * s, -6 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEncounter(ch, x, y, s, side, hidePicked) {
+    if (hidePicked) return;
+    const bob = Math.sin(state.clock * 2.4 + side) * 2.2 * s;
+    ctx.save();
+
+    if (ch.type === 'firefly') {
+      const glow = ctx.createRadialGradient(x, y, 2, x, y, 28 * s);
+      glow.addColorStop(0, 'rgba(255,232,140,0.48)');
+      glow.addColorStop(1, 'rgba(255,232,140,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y, 28 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#255252';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 8 * s, 14 * s, 6 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let i = 0; i < 6; i++) {
+        const a = state.clock * 2 + i * 1.05;
+        const fx = x + Math.cos(a) * (10 + (i % 2) * 5) * s;
+        const fy = y - 2 * s + Math.sin(a * 1.3) * 8 * s;
+        ctx.fillStyle = i % 2 === 0 ? THEME.fireflyA : THEME.fireflyB;
+        ctx.beginPath();
+        ctx.arc(fx, fy, (2.2 + (i % 2) * 0.9) * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (ch.type === 'reef') {
+      drawReefRocks(x, y, s);
+    } else if (ch.type === 'rescue') {
+      const rg = ctx.createRadialGradient(x, y, 2, x, y, 24 * s);
+      rg.addColorStop(0, 'rgba(146,238,190,0.34)');
+      rg.addColorStop(1, 'rgba(146,238,190,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(x, y, 24 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#2d5c52';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 7 * s, 15 * s, 6.5 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawCritter(ch.animal, x, y + bob, s * 1.08);
+    } else if (ch.type === 'risky_rescue') {
+      drawReefRocks(x, y + 2 * s, s);
+      drawCritter(ch.animal, x - 7 * s, y - 5 * s + bob, s * 0.88);
+      drawCritter(ch.animal, x + 7 * s, y - 3 * s - bob * 0.6, s * 0.88);
+    }
+
+    const oilS = ch.oil >= 0 ? ('+' + ch.oil + '油') : (ch.oil + '油');
+    const lbl = ch.rescue > 0 ? (oilS + ' · 救+' + ch.rescue) : oilS;
+    ctx.font = '700 ' + Math.round(10.5 * s) + 'px sans-serif';
+    const tw = ctx.measureText(lbl).width + 14 * s;
+    const th = 18 * s;
+    const bx = Math.max(8, Math.min(state.w - tw - 8, x - tw / 2));
+    const by = y - 34 * s;
+    ctx.fillStyle = 'rgba(10,20,34,0.82)';
+    rrect(bx, by, tw, th, 9 * s);
+    ctx.fill();
+    ctx.strokeStyle = ch.type === 'reef' ? 'rgba(242,140,125,0.65)' : (ch.rescue > 0 ? 'rgba(140,227,177,0.65)' : 'rgba(247,213,124,0.68)');
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = ch.type === 'reef' ? '#ffb3a8' : (ch.rescue > 0 ? '#b2f7cf' : '#ffe696');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(lbl, bx + tw / 2, by + th / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function drawBoat(g) {
+    const pose = boatPose(g);
+    const s = g.s;
+    const extinguished = state.anim.phase === 'extinguish' || state.oil <= 0;
+    const lanternScale = extinguished ? Math.max(0, 1 - state.anim.t * 1.4) : (state.oil === 1 ? 0.62 + 0.16 * Math.sin(state.clock * 14) : 1);
+
+    ctx.save();
+    ctx.translate(pose.x, pose.y);
+    ctx.rotate(pose.ang);
+
+    if (lanternScale > 0.05) {
+      const lr = (36 + state.oil * 3.5) * s * lanternScale;
+      const lg = ctx.createRadialGradient(0, -20 * s, 2, 0, -14 * s, lr);
+      lg.addColorStop(0, THEME.lanternCore);
+      lg.addColorStop(0.32, THEME.sakura ? 'rgba(255,164,198,0.42)' : 'rgba(255,212,116,0.42)');
+      lg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(0, -14 * s, lr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(4,10,18,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, 4 * s, 16 * s, 26 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = THEME.boatWood;
+    ctx.beginPath();
+    ctx.moveTo(0, -25 * s);
+    ctx.bezierCurveTo(15 * s, -12 * s, 15 * s, 13 * s, 0, 25 * s);
+    ctx.bezierCurveTo(-15 * s, 13 * s, -15 * s, -12 * s, 0, -25 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = THEME.boatRim;
+    ctx.lineWidth = 1.8 * s;
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(30,16,12,0.42)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2 * s, 9.5 * s, 16 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const maxShow = Math.min(5, state.passengers.length);
+    for (let i = 0; i < maxShow; i++) {
+      const px = (i % 2 === 0 ? -4.2 : 4.2) * s * (maxShow === 1 ? 0 : 1);
+      const py = (10 - Math.floor(i / 2) * 7) * s;
+      drawCritter(state.passengers[i], px, py, s * 0.52);
+    }
+
+    if (THEME.sakura) {
+      ctx.fillStyle = 'rgba(136,46,78,0.88)';
+      ctx.strokeStyle = '#ffd59c';
+      ctx.lineWidth = 1.2 * s;
+      ctx.beginPath();
+      ctx.arc(0, 12 * s, 11 * s, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#d9b589';
+    ctx.lineWidth = 1.7 * s;
+    ctx.beginPath();
+    ctx.moveTo(0, -16 * s);
+    ctx.quadraticCurveTo(4 * s, -26 * s, 0, -30 * s);
+    ctx.stroke();
+
+    ctx.fillStyle = extinguished ? '#4f5d6b' : THEME.lantern;
+    ctx.beginPath();
+    ctx.ellipse(0, -24 * s, 4.8 * s, 6.2 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!extinguished) {
+      ctx.fillStyle = THEME.lanternCore;
+      ctx.beginPath();
+      ctx.arc(0, -24 * s, 2.3 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawOverlayParticles(g) {
+    const { w, h, s } = g;
+    for (let i = 0; i < state.wake.length; i++) {
+      const wk = state.wake[i];
+      const al = (wk.life / wk.max) * 0.42;
+      ctx.strokeStyle = 'rgba(210,242,255,' + al.toFixed(2) + ')';
+      ctx.lineWidth = 1.3 * s;
+      ctx.beginPath();
+      ctx.ellipse(wk.x, wk.y, wk.r * 1.25, wk.r * 0.55, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    for (let i = 0; i < state.fireflies.length; i++) {
+      const f = state.fireflies[i];
+      const fx = f.u * w + Math.sin(state.clock * f.spd + f.ph) * 14 * s;
+      const fy = f.v * h + Math.cos(state.clock * f.spd * 0.8 + f.ph) * 9 * s;
+      const glow = 0.25 + 0.75 * Math.abs(Math.sin(state.clock * 1.9 + f.ph));
+      ctx.fillStyle = f.alt ? THEME.fireflyA : THEME.fireflyB;
+      ctx.globalAlpha = glow * 0.35;
+      ctx.beginPath();
+      ctx.arc(fx, fy, f.r * 3.1 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = glow;
+      ctx.beginPath();
+      ctx.arc(fx, fy, f.r * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (let i = 0; i < state.petals.length; i++) {
+      const p = state.petals[i];
+      ctx.save();
+      ctx.translate(p.u * w, p.v * h);
+      ctx.rotate(state.clock * 1.2 + p.ph);
+      ctx.fillStyle = 'rgba(255,194,218,0.75)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.sz * s, p.sz * 0.52 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < state.bursts.length; i++) {
+      const b = state.bursts[i];
+      ctx.globalAlpha = Math.max(0, b.life / b.max);
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < state.floats.length; i++) {
+      const fl = state.floats[i];
+      const al = Math.min(1, fl.life / fl.max * 1.4);
+      ctx.globalAlpha = al;
+      ctx.font = '700 ' + Math.round(12.5 * s) + 'px sans-serif';
+      ctx.fillStyle = 'rgba(8,14,26,0.78)';
+      ctx.fillText(fl.text, fl.x + 1, fl.y + 1.5);
+      ctx.fillStyle = fl.color;
+      ctx.fillText(fl.text, fl.x, fl.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function render() {
+    const g = geom();
+    ctx.save();
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    if (state.anim.shake > 0) {
+      const sh = state.anim.shake * 4.5 * g.s;
+      ctx.translate(Math.sin(state.clock * 55) * sh, Math.cos(state.clock * 48) * sh * 0.6);
+    }
+
+    const a = state.anim;
+    const pan = a.phase === 'pan' ? a.t * a.t * (3 - 2 * a.t) : 0;
+    const panPx = pan * (g.startY - g.joinY);
+
+    drawSkyAndMoon(g);
+    drawRiver(g, panPx);
+
+    const lv = currentLevel();
+    const isLast = state.forkIdx >= lv.forks.length - 1;
+    if (isLast || (a.phase === 'pan' && state.forkIdx + 1 === lv.forks.length - 1)) {
+      drawPier(g);
+    }
+
+    const curFork = currentFork();
+    if (a.phase === 'pan') {
+      drawIslet(g, panPx);
+      const nextFork = lv.forks[state.forkIdx + 1];
+      const inOff = -(1 - pan) * (g.encY - g.horizonY + 20);
+      drawIslet(g, inOff);
+      if (nextFork) {
+        drawEncounter(nextFork.left, g.leftX, g.encY + inOff, g.s, -1, false);
+        drawEncounter(nextFork.right, g.rightX, g.encY + inOff, g.s, 1, false);
+      }
+    } else if (curFork) {
+      drawIslet(g, 0);
+      const hideL = a.settled && a.side < 0 && a.choice && a.choice.type !== 'reef';
+      const hideR = a.settled && a.side > 0 && a.choice && a.choice.type !== 'reef';
+      drawEncounter(curFork.left, g.leftX, g.encY, g.s, -1, hideL);
+      drawEncounter(curFork.right, g.rightX, g.encY, g.s, 1, hideR);
+    }
+
+    drawBoat(g);
+    drawOverlayParticles(g);
+    ctx.restore();
+  }
+
+  let rafId = 0;
+  let lastTs = 0;
+
+  function tick(ts) {
+    if (state.paused) return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    update(dt);
+    render();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (rafId) cancelAnimationFrame(rafId);
+    lastTs = 0;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function resize() {
+    const rect = elStage.getBoundingClientRect();
+    state.w = Math.max(240, Math.floor(rect.width || 360));
+    state.h = Math.max(160, Math.floor(rect.height || 360));
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(state.w * state.dpr);
+    canvas.height = Math.floor(state.h * state.dpr);
+    render();
+  }
+
+  btnLeft.addEventListener('click', () => choose(-1));
+  btnRight.addEventListener('click', () => choose(1));
+
+  btnNext.addEventListener('click', () => {
+    if (state.paused || state.modalMode !== 'win') return;
+    loadLevel(state.levelIdx + 1);
+  });
+
+  btnRetry.addEventListener('click', () => {
+    if (state.paused || !state.modalMode) return;
+    const nextIdx = state.modalMode === 'all_clear' ? 0 : state.levelIdx;
+    state.bestCleared = 0;
+    state.runStarted = false;
+    loadLevel(nextIdx);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (state.paused) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') choose(-1);
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') choose(1);
+    else if (e.key === 'Enter' || e.key === ' ') {
+      if (state.modalMode === 'win') btnNext.click();
+      else if (state.modalMode) btnRetry.click();
+    }
+  });
+
+  window.addEventListener('resize', resize);
+
+  SDK.bindPause(
+    () => {
+      if (state.paused) return;
+      state.paused = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      elPause.classList.remove('hidden');
+      updateControls();
+    },
+    () => {
+      if (!state.paused) return;
+      state.paused = false;
+      elPause.classList.add('hidden');
+      updateControls();
+      startLoop();
+    }
+  );
+
+  seedAmbient();
+  loadLevel(0);
+  resize();
+  startLoop();
+
+  SDK.ready((unlockedLv) => {
+    if (!state.runStarted && state.modalMode === null && unlockedLv - 1 !== state.levelIdx) {
+      loadLevel(unlockedLv - 1);
+    }
+  });
+})();
+</script>
+</body>
+</html>

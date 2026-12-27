@@ -1,0 +1,346 @@
+{
+  "releaseNo": 1,
+  "expiresAt": "2027-01-26T13:41:42.320Z",
+  "games": [
+    {
+      "id": "tide",
+      "title": "潮汐救援队",
+      "version": "1.3.0",
+      "sha256": "fc85806788c67745983740b2e614369d2c5e1a18d8fe6be76d67a0f0f48cee2f",
+      "age": 4,
+      "content": "规划航线，营救海獭",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/tide"
+    },
+    {
+      "id": "mirror",
+      "title": "月光邮差",
+      "version": "1.3.0",
+      "sha256": "4204787a1cb3670a8d88b805dda153b72f4e769dfc9bb81cfd4c885852052c69",
+      "age": 4,
+      "content": "反射光线解谜",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/mirror"
+    },
+    {
+      "id": "heist",
+      "title": "博物馆夜班",
+      "version": "1.3.0",
+      "sha256": "b3e53ce8364a14131fe63bbeed6da8e02ab09c2988259fc7a20b3388eb5a05fd",
+      "age": 9,
+      "content": "虚构潜行和躲避灯光",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/heist"
+    },
+    {
+      "id": "shield",
+      "title": "一划截灾",
+      "version": "1.3.0",
+      "sha256": "b8d386df31769f15e1f837768e0b28dffb0d2572f977b0a0088dce07719fc6da",
+      "age": 9,
+      "content": "卡通落石与救援",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/shield"
+    },
+    {
+      "id": "cake",
+      "title": "别送到我家 · 807",
+      "version": "1.3.0",
+      "sha256": "ce5254d81b3bd087f4f4f588cf431553f02f15f33c505ed23128ab19de0b3225",
+      "age": 9,
+      "content": "轻度悬疑和惊吓，双胞胎误会",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/cake"
+    },
+    {
+      "id": "stack",
+      "title": "偏心叠叠乐",
+      "version": "1.3.0",
+      "sha256": "26e84315bb52571bca88f426877d2ae68f8cefdfced3bd8e47ec0ac85264c70a",
+      "age": 4,
+      "content": "物理堆叠与平衡",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/stack"
+    },
+    {
+      "id": "sort",
+      "title": "错位理货箱",
+      "version": "1.3.0",
+      "sha256": "43c55dc0a7013df3d343cbdfb28865a0992916b031805ba2c7319b3358b9f7ce",
+      "age": 4,
+      "content": "物品分类",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/sort"
+    },
+    {
+      "id": "trace",
+      "title": "开关一笔画",
+      "version": "1.3.0",
+      "sha256": "c75ae17f6f9c42b304bda27221a4510915b0f1bf22d3f8235f4f39cdf7983f75",
+      "age": 4,
+      "content": "连线解谜",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/trace"
+    },
+    {
+      "id": "crosswind",
+      "title": "逆风投递",
+      "version": "1.3.0",
+      "sha256": "ecfb0d09c3bf6bb47ad0b6449e3710f43450aad106aa6f88e1ad51f310615179",
+      "age": 4,
+      "content": "风向与抛投",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/crosswind"
+    },
+    {
+      "id": "grove",
+      "title": "花园拾光",
+      "version": "1.3.0",
+      "sha256": "a9d7369088849528f263b08d1d96cdbbf566f1e6b854afd96238075397762f4f",
+      "age": 4,
+      "content": "花朵配色消除",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/grove"
+    },
+    {
+      "id": "dial",
+      "title": "踩准一拍",
+      "version": "1.3.0",
+      "sha256": "9a8452f011d3dc14e1aa885dfa6085e300e34e770c6ab68e9781a2897b254fc0",
+      "age": 4,
+      "content": "节奏反应",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/dial"
+    },
+    {
+      "id": "grid",
+      "title": "倒序九格",
+      "version": "1.3.0",
+      "sha256": "002d734ee2eb26b247fb7f456ec20ea02c08a2793d02f75f8938bcbf0380a759",
+      "age": 4,
+      "content": "数字顺序",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/grid"
+    },
+    {
+      "id": "mail",
+      "title": "星际快递员",
+      "version": "1.3.0",
+      "sha256": "9cfed33f840b905b3be95c385c1e527b5d805c9802d6683abfe33f24043154dd",
+      "age": 4,
+      "content": "太空飞行与躲避障碍",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/mail"
+    },
+    {
+      "id": "lantern",
+      "title": "星河纸鸢",
+      "version": "1.3.0",
+      "sha256": "49385e8509e53f4b402467949104c3d2c570477abcf41858effc2d2031214ca1",
+      "age": 4,
+      "content": "纸鸢飞行与躲避乌云",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/lantern"
+    },
+    {
+      "id": "pearl",
+      "title": "橘艇寻珠",
+      "version": "1.3.0",
+      "sha256": "30a93281133b5f6241ef17b0f65c67ff68819a5d060c71a49694926e0a654e6a",
+      "age": 4,
+      "content": "海底收集与躲避水母",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/pearl"
+    },
+    {
+      "id": "cloud-hare",
+      "title": "云阶小兔",
+      "version": "1.0.0",
+      "sha256": "65fa5b546c8dbb2700fa6cca2575f6b989030c298bfc1c617a99f00ece6f79c8",
+      "age": 4,
+      "content": "卡通平台跳跃",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/cloud-hare"
+    },
+    {
+      "id": "reef-scout",
+      "title": "浅海探路",
+      "version": "1.0.0",
+      "sha256": "1660b01aeca766920d34026bf116f44a0531ee059d788e1e1ed73780daaab17e",
+      "age": 4,
+      "content": "识别暗礁与数字推理",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/reef-scout"
+    },
+    {
+      "id": "picture-hunt",
+      "title": "画里找不同",
+      "version": "1.0.0",
+      "sha256": "baa6b08173dc93afefe47548bf51cf981b04745fb8134a9dbb8e9deb0ec2db4d",
+      "age": 4,
+      "content": "观察图案差异",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/picture-hunt"
+    },
+    {
+      "id": "pronto",
+      "title": "瞬时换轨",
+      "version": "1.0.0",
+      "sha256": "22fe62db5fa690cbf896246f403f4d38fe14b164ea8c7f401f94bb19cecd1025",
+      "age": 4,
+      "content": "快速反应与换轨",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/pronto"
+    },
+    {
+      "id": "dune-express",
+      "title": "沙海急件",
+      "version": "1.0.0",
+      "sha256": "e4897d25509db0a31a2ab7927eea02593d2c5c78664d34de38f35215c36fde58",
+      "age": 9,
+      "content": "卡通驾驶与避车",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/dune-express"
+    },
+    {
+      "id": "sciara-of-colors",
+      "title": "熔彩追击",
+      "version": "1.0.0",
+      "sha256": "381e3db3a9485d6cd297e5a35cf6b78a60a880c44f7524aedd384b71820fcbc8",
+      "age": 4,
+      "content": "限时配对",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/sciara-of-colors"
+    },
+    {
+      "id": "gingerman",
+      "title": "姜饼人摘星",
+      "version": "1.0.0",
+      "sha256": "c75e3de7926aba740506154ca162c7fb317ee38b569176604ff229114ea8c897",
+      "age": 4,
+      "content": "平台跳跃与躲避烛火",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/gingerman"
+    },
+    {
+      "id": "anarch",
+      "title": "Anarch · 机械回廊",
+      "version": "1.0.0",
+      "sha256": "98f6b5f88fd1bff79af3b4bd107c0d06ed90b41d815e1dc63f62887f9cb84a54",
+      "age": 13,
+      "content": "第一人称迷宫，机器人追击与战斗",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/anarch"
+    },
+    {
+      "id": "moon-flip",
+      "title": "月相翻棋",
+      "version": "1.0.0",
+      "sha256": "f51395eec6ccbf406d0205d6cc715b80faf1aeb550f79dd5c97f933cd1606043",
+      "age": 4,
+      "content": "棋盘策略",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/moon-flip"
+    },
+    {
+      "id": "diving-bell",
+      "title": "深蓝寻金",
+      "version": "1.0.0",
+      "sha256": "2f200ee46c5b8b314892cfba36f3c17bf8e998c710d80bcf5441e3e3d48810ee",
+      "age": 4,
+      "content": "水下寻宝与限时返回",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/diving-bell"
+    },
+    {
+      "id": "ring-ferry",
+      "title": "巧运彩环",
+      "version": "1.0.0",
+      "sha256": "e2b951492be1a8cab20bfbe794e844c0e970c6ed3168d07c89ede3f97380e3a9",
+      "age": 4,
+      "content": "逻辑移环",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/ring-ferry"
+    },
+    {
+      "id": "dew-trail",
+      "title": "露珠小队",
+      "version": "1.0.0",
+      "sha256": "7476d2f14b5757f8508fbeb69f644dd74923d5f92cdb3173785b1c83cfee5922",
+      "age": 4,
+      "content": "避障与收集",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/dew-trail"
+    },
+    {
+      "id": "conflict-management",
+      "title": "石阵交锋",
+      "version": "1.0.0",
+      "sha256": "db73645a5aaa218f9afb9361949ce6167b58738e4dec64271d2d10932de1e341",
+      "age": 13,
+      "content": "卡通战斗与单位攻击",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/conflict-management"
+    },
+    {
+      "id": "oar-festival",
+      "title": "飞桨节",
+      "version": "1.0.0",
+      "sha256": "ab53b5b5d42da0c25ffe0a82d9a029578ea70fdaa4aef191ae2e2bcb0da452e1",
+      "age": 4,
+      "content": "划船竞速",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/oar-festival"
+    },
+    {
+      "id": "sky-patrol",
+      "title": "云端巡航",
+      "version": "1.0.0",
+      "sha256": "3b34301ac0601d7f5eee37c121db802a53aac3387992b6ee99b0e85974a771d2",
+      "age": 13,
+      "content": "飞行射击与击落敌机",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/sky-patrol"
+    },
+    {
+      "id": "mint-sudoku",
+      "title": "薄荷数独",
+      "version": "1.0.0",
+      "sha256": "ce8df65e4a216090272016c5532fa1b757c9b9e1fcc872439d5ae064f1e2c849",
+      "age": 4,
+      "content": "数字逻辑谜题",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/mint-sudoku"
+    },
+    {
+      "id": "mahjong-garden",
+      "title": "花庭叠牌",
+      "version": "1.0.0",
+      "sha256": "7db1de79e21724b58b65a201ff320479a347344a15fa52999eee7b84ef75854f",
+      "age": 4,
+      "content": "图案配对消除，无下注机制",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/mahjong-garden"
+    },
+    {
+      "id": "touchdown-run",
+      "title": "达阵冲刺",
+      "version": "1.0.0",
+      "sha256": "3f9ea8e03585c28a66dcfdfc9b16101a49c2f7806db7754cfa350221322496e9",
+      "age": 9,
+      "content": "橄榄球追逐与身体碰撞",
+      "delivery": "bundled",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/touchdown-run"
+    },
+    {
+      "id": "firefly",
+      "title": "萤火摆渡",
+      "version": "1.1.0",
+      "sha256": "fe1737735394c6e789eb995c733ab5337c9aa19dc10bfafbddb61040501f5c49",
+      "age": 4,
+      "content": "夜航与救助小动物",
+      "universalLink": "https://qingshu8822.github.io/dreamyard/g/firefly",
+      "delivery": "remote"
+    }
+  ]
+}
